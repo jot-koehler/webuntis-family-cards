@@ -3,7 +3,7 @@
 Alle nennenswerten Änderungen an **Family School Cards**.
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/); Versionierung nach [SemVer](https://semver.org/lang/de/).
 
-## [Unreleased]
+## [1.5.1] – 2026-11-30
 
 ### Behoben
 
