@@ -3,6 +3,38 @@
 Alle nennenswerten Änderungen an **Family School Cards**.
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/); Versionierung nach [SemVer](https://semver.org/lang/de/).
 
+## [1.5.2] – 2026-12-01
+
+### Neu
+
+- **Vorschau im Karten-Auswahldialog:** Alle vier Karten melden sich mit
+  `preview: true` und `documentationURL` (Link auf die README) im
+  Card-Picker an. Der Dialog zeigt damit eine Live-Vorschau mit dem
+  automatisch gewählten Kalender und verlinkt die Doku.
+
+### Geändert
+
+- **Installation auf den Marketplace umgestellt (README, DE/EN):** Ab Home
+  Assistant 2026.11 ist HACS als Marketplace eingebaut (Einstellungen →
+  Marketplace). Die Anleitung beschreibt jetzt Suche und Installation dort,
+  „Über Link hinzufügen“ für Forks und Vorabstände und behält das klassische
+  HACS als Weg für Versionen vor 2026.11. Der Badge nutzt den neuen
+  My-Link `marketplace_repository`, der auf älteren Instanzen weiterhin HACS
+  öffnet.
+
+### Behoben
+
+- **Doku der Klausurkarte:** Die WebUntis-Prüfungs-Entity heißt bei deutscher
+  Oberfläche `calendar.*_prufungen`, nicht `*_pruefungen`. Beispiele
+  korrigiert, Hinweis auf die Suche im Entity-Picker ergänzt. Neues Beispiel
+  mit zwei Quellen (WebUntis + iServ-Klausurplan über `ics_calendar`) und
+  deutlicher Hinweis, dass `max_items` die Gesamtliste begrenzt.
+- **Test-Fixtures datumsunabhängig:** Die Klassifizierungs-Fixtures
+  (`tests/timetable.test.cjs`) liegen jetzt auf dem Mittwoch der sichtbaren
+  Woche statt fest auf dem 23.09.2026 und zeigen Mo–Fr. Ersetzt die
+  Behelfslösung aus 1.5.1, die nur den heutigen Tag einblendete. Reine
+  Teständerung, die Karte selbst ist unverändert.
+
 ## [1.5.1] – 2026-11-30
 
 ### Behoben

@@ -14,15 +14,16 @@ Vertretungen und Sonderveranstaltungen** ein (Heuristik über die
 Einträge schlicht als normale Blöcke gezeigt — voll funktionsfähig, nur ohne
 diese Hervorhebung.
 
-[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=jot-koehler&repository=webuntis-family-cards&category=plugin)
+[![Open your Home Assistant instance and open a repository inside the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=jot-koehler&repository=webuntis-family-cards&category=plugin)
 
-Der Badge fügt das Repository direkt als benutzerdefiniertes Repository in
-HACS hinzu (Klick, dann bestätigen) — die Schritte 1 und 2 unter
-[Installation über HACS](#installation-über-hacs) entfallen damit.
+Die Karten sind seit dem 19.10.2026 im Standardkatalog und damit direkt im
+**Marketplace** von Home Assistant (ab 2026.11) zu finden. Der Badge öffnet
+sie in deiner Instanz; auf Versionen vor 2026.11 landet derselbe Link im
+klassischen HACS.
 
 Reines Frontend-Plugin (Lovelace-Karten), **keine** Home-Assistant-Integration:
 kein Python, kein Neustart bei Updates, Installation und Updates laufen über
-HACS wie bei jeder anderen Custom Card.
+den Marketplace wie bei jeder anderen Custom Card.
 
 ## Enthaltene Karten
 
@@ -108,7 +109,14 @@ WebUntis-spezifische Extra und entfallen bei Fremdkalendern kommentarlos.
 
 Farbcodierte Klassenarbeiten-/Prüfungsliste für ein oder mehrere Kinder. Analog zu `family-homework-card`, aber mit einer `people`-Liste (wie bei `family-overview-card`) statt einer einzelnen Kalender-Entity: alle ausgewählten Kalender werden chronologisch zu **einer** Liste gemischt und farblich nach Kind gekennzeichnet. `max_items` begrenzt die Gesamtliste, nicht pro Kind — wer nur ein Kind einträgt, bekommt dessen nächste Arbeiten; wer mehrere einträgt, bekommt eine gemeinsame Übersicht.
 
-Als Quelle dient ein beliebiger HA-Kalender mit den Klassenarbeiten/Prüfungen. Bei Nutzung von WebUntis für Prüfungen liefert die Integration dafür eine eigene `calendar.*_pruefungen`-Entity pro Kind (parallel zur Stundenplan- und Hausaufgaben-Entity); grundsätzlich funktioniert die Karte aber mit jeder passenden Kalender-Entity.
+Als Quelle dient ein beliebiger HA-Kalender mit den Klassenarbeiten/Prüfungen. Bei Nutzung von WebUntis für Prüfungen liefert die Integration dafür eine eigene Prüfungs-Kalender-Entity pro Kind (parallel zur Stundenplan- und Hausaufgaben-Entity); grundsätzlich funktioniert die Karte aber mit jeder passenden Kalender-Entity.
+
+> **Name der WebUntis-Prüfungs-Entity:** Bei deutscher Oberfläche heißt sie
+> `calendar.<gerätename>_prufungen` — **ohne** „e“, weil Home Assistant das „ü“
+> beim Erzeugen der Entity-ID zu „u“ vereinfacht (Beispiel aus einer echten
+> Instanz: `calendar.webuntis_emil_prufungen`). Der genaue Name hängt vom
+> Gerätenamen des Config-Entries und von der Sprache ab. Am einfachsten im
+> Entity-Picker des Karteneditors nach **„Prüfungen“** suchen.
 
 ### Konfiguration
 
@@ -119,14 +127,49 @@ days: 60          # Vorschau-Zeitraum in Tagen (Default: 60)
 max_items: 5      # maximale Anzahl Einträge in der Gesamtliste (Default: 5)
 people:
   - name: Anna
-    entity: calendar.anna_pruefungen
+    entity: calendar.webuntis_anna_prufungen
     color: "#4fa8e0"
   - name: Ben
-    entity: calendar.ben_pruefungen
+    entity: calendar.webuntis_ben_prufungen
     color: "#ff9800"
 ```
 
 Für die Ansicht eines einzelnen Kindes einfach nur einen Eintrag in `people` angeben.
+
+#### Zwei Quellen mischen (WebUntis + iServ-Klausurplan)
+
+Jeder `people`-Eintrag liest genau **eine** Kalender-Entity. Um für ein Kind
+zwei Quellen zu kombinieren — etwa den WebUntis-Prüfungskalender und einen
+iServ-Klausurplan, der über die
+[ICS-Calendar-Integration](https://github.com/franc6/ics_calendar)
+(`ics_calendar`) eingebunden ist —, trägt man das Kind einfach zweimal mit
+gleichem Namen und gleicher Farbe ein. Die Karte mischt alles chronologisch zu
+einer Liste:
+
+```yaml
+type: custom:family-exam-card
+title: Klassenarbeiten
+days: 60
+max_items: 10     # Gesamtliste! Bei mehreren Kindern/Quellen höher setzen
+people:
+  - name: Anna
+    entity: calendar.webuntis_anna_prufungen   # WebUntis-Prüfungen
+    color: "#4fa8e0"
+  - name: Anna
+    entity: calendar.iserv_klausurplan_anna    # iServ via ics_calendar (Name je nach Konfiguration)
+    color: "#4fa8e0"
+  - name: Ben
+    entity: calendar.webuntis_ben_prufungen
+    color: "#ff9800"
+```
+
+> **Wichtig:** `max_items` begrenzt die **Gesamtliste** über alle Einträge
+> hinweg, nicht pro Kind oder pro Quelle. Mit dem Default `5` kann ein Kind mit
+> vielen anstehenden Arbeiten die anderen komplett verdrängen. Bei mehreren
+> Kindern oder Quellen daher höher setzen, z. B. **8–10**.
+>
+> Steht dieselbe Arbeit in beiden Quellen, erscheint sie zweimal — die Karte
+> führt nur identische Termine **innerhalb** einer Entity zusammen.
 
 Wie bei den anderen Karten gibt es einen visuellen Card-Editor (Name, Kalender-Entity, Farbe pro Kind, plus Zeitraum und Max-Einträge), kein manuelles YAML nötig.
 
@@ -152,7 +195,7 @@ entstanden ist.
 Bei Nutzung von WebUntis braucht jedes Kind eine eigene Kalender-Entity aus der
 Integration
 [`JonasJoKuJonas/homeassistant-WebUntis`](https://github.com/JonasJoKuJonas/homeassistant-WebUntis)
-(über HACS installierbar, Kategorie "Integration").
+(über den Marketplace bzw. HACS installierbar, Typ "Integration").
 
 Pro Kind ein eigener Config-Entry: Einstellungen → Geräte & Dienste →
 Integration hinzufügen → "WebUntis" → Zugangsdaten des Kindes eingeben.
@@ -250,17 +293,44 @@ es durch die aufbereiteten Felder.
 
 ---
 
-## Installation über HACS
+## Installation über den Marketplace
 
-1. HACS → Menü (⋮) → Benutzerdefinierte Repositories.
-2. Repository-URL: `https://github.com/jot-koehler/webuntis-family-cards`
-   Kategorie: **Dashboard** (Lovelace-Plugin).
+Ab Home Assistant 2026.11 ist HACS als **Marketplace** fest eingebaut. Eine
+separate HACS-Installation ist dort nicht mehr möglich; bestehende
+HACS-Installationen übernimmt Home Assistant beim Update automatisch,
+installierte Karten bleiben erhalten.
+
+1. **Einstellungen → Marketplace** öffnen, im Reiter **Durchstöbern** nach
+   **"Family School Cards"** suchen (Typ **Dashboard**).
+2. Installieren und den Community-Hinweis bestätigen.
+3. Der Marketplace trägt die Datei automatisch als Dashboard-Ressource ein
+   (Typ `module`). Danach den Browser hart neu laden, damit die Karten im
+   Karten-Auswahldialog erscheinen. Werden die Ressourcen per YAML verwaltet,
+   zeigt der Installationsdialog an, was einzutragen ist.
+
+Updates erscheinen danach im Reiter **Installiert** bzw. als Update-Hinweis.
+
+<details>
+<summary>Fork oder Vorabstand: "Über Link hinzufügen"</summary>
+
+Nötig nur für einen Fork oder einen Stand, der (noch) nicht im Katalog ist:
+
+1. Einstellungen → Marketplace → **Über Link hinzufügen**.
+2. Repository-URL eintragen, z. B.
+   `https://github.com/jot-koehler/webuntis-family-cards`, Typ **Dashboard**.
 3. "Family School Cards" installieren.
-4. HACS registriert die Ressource automatisch im Dashboard (`hacs.json` mit
-   `content_in_root`). Browser-Cache leeren / hart neu laden, damit die
-   Karten im Karten-Auswahldialog erscheinen.
 
-Updates erscheinen danach wie gewohnt als HACS-Update-Badge.
+</details>
+
+<details>
+<summary>Home Assistant vor 2026.11 (klassisches HACS)</summary>
+
+HACS öffnen, nach **"Family School Cards"** suchen und installieren. Für einen
+Fork: HACS → Menü (⋮) → Benutzerdefinierte Repositories → Repository-URL,
+Kategorie **Dashboard**. HACS registriert die Ressource ebenfalls automatisch;
+danach den Browser hart neu laden.
+
+</details>
 
 ## Karten hinzufügen
 
@@ -324,10 +394,10 @@ days: 60
 max_items: 5
 people:
   - name: Kind A
-    entity: calendar.webuntis_kind_a_pruefungen
+    entity: calendar.webuntis_kind_a_prufungen
     color: "#ff9800"
   - name: Kind B
-    entity: calendar.webuntis_kind_b_pruefungen
+    entity: calendar.webuntis_kind_b_prufungen
     color: "#4caf50"
 ```
 
@@ -436,7 +506,7 @@ are shown as plain blocks — fully functional, just without that highlighting.
 
 This is a pure frontend plugin (Lovelace cards), **not** a Home Assistant
 integration: no Python, no restart on updates, installed and updated through
-HACS like any other custom card.
+the Marketplace like any other custom card.
 
 ### The four cards
 
@@ -462,21 +532,48 @@ the standard calendar fields (`start`, `end`, `summary`, `description`,
 calendar too — the WebUntis status colours are the only WebUntis-specific extra,
 and they simply do not appear with other sources.
 
-### Installation via HACS
+### Installation via the Marketplace
 
-Quickest way: use the HACS badge at the top of this README. It adds the
-repository as a custom repository in one click (confirm the dialog), then take
-step 3 below. Manually:
+Since Home Assistant 2026.11, HACS is built in as the **Marketplace**. HACS can
+no longer be installed separately on those versions; existing HACS
+installations are migrated automatically on update, and installed cards stay
+installed. The cards are in the default catalog (since 19 Oct 2026), so no
+custom repository is needed:
 
-1. HACS → menu (⋮) → Custom repositories.
-2. Repository URL: `https://github.com/jot-koehler/webuntis-family-cards`
-   Category: **Dashboard** (Lovelace plugin).
+[![Open your Home Assistant instance and open a repository inside the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=jot-koehler&repository=webuntis-family-cards&category=plugin)
+
+1. Open **Settings → Marketplace**, go to **Browse** and search for
+   **"Family School Cards"** (type **Dashboard**).
+2. Install it and accept the community notice.
+3. The Marketplace adds the file as a dashboard resource (type `module`)
+   automatically. Hard-reload the browser so the cards show up in the card
+   picker. If your resources are managed in YAML, the install dialog shows
+   what to add.
+
+Updates then show up under **Installed** and as an update notification.
+
+<details>
+<summary>Fork or pre-release state: "Add from link"</summary>
+
+Only needed for a fork or a state that is not (yet) in the catalog:
+
+1. Settings → Marketplace → **Add from link**.
+2. Enter the repository URL, e.g.
+   `https://github.com/jot-koehler/webuntis-family-cards`, type **Dashboard**.
 3. Install "Family School Cards".
-4. HACS registers the dashboard resource automatically (`hacs.json` with
-   `content_in_root`). Clear the browser cache / hard-reload so the cards show
-   up in the card picker.
 
-Updates then arrive as the usual HACS update badge.
+</details>
+
+<details>
+<summary>Home Assistant before 2026.11 (classic HACS)</summary>
+
+Open HACS, search for **"Family School Cards"** and install it. For a fork:
+HACS → menu (⋮) → Custom repositories → repository URL, category
+**Dashboard**. HACS registers the resource automatically as well; hard-reload
+the browser afterwards. The badge above also works on these versions and opens
+HACS instead.
+
+</details>
 
 ### Minimal configuration
 
@@ -513,6 +610,43 @@ people:
     entity: calendar.webuntis_child_b_homework
     color: "#4caf50"
 ```
+
+### Exam card sources
+
+The WebUntis integration creates one exam calendar per child. Its entity ID
+depends on the device name and the language: with a German UI it ends in
+`_prufungen` (Home Assistant turns "ü" into "u"), e.g.
+`calendar.webuntis_emil_prufungen`; in other languages the suffix differs. The
+easiest way is to search the entity picker for "Prüfungen" (or the exam label
+in your language).
+
+Each `people` entry reads exactly **one** calendar. To combine two sources for
+a child, e.g. WebUntis exams plus an iServ exam schedule added through
+[`ics_calendar`](https://github.com/franc6/ics_calendar), list the child twice
+with the same name and colour:
+
+```yaml
+type: custom:family-exam-card
+title: Exams
+days: 60
+max_items: 10     # limits the WHOLE list; raise it for several children/sources
+people:
+  - name: Child A
+    entity: calendar.webuntis_child_a_prufungen   # WebUntis exams
+    color: "#ff9800"
+  - name: Child A
+    entity: calendar.iserv_exams_child_a          # iServ via ics_calendar (name depends on your config)
+    color: "#ff9800"
+  - name: Child B
+    entity: calendar.webuntis_child_b_prufungen
+    color: "#4caf50"
+```
+
+`max_items` caps the **merged list across all entries**, not per child or per
+source. With the default of `5`, one child with many upcoming exams can push
+the others out completely, so set it to around **8–10** for several children
+or sources. An exam listed in both sources shows up twice; the card only merges
+identical events within one calendar.
 
 ### Configuration options
 

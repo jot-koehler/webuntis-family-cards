@@ -1,6 +1,6 @@
 /* =========================================================================
  * Family School Cards
- * Version: 1.5.1 (2026-11-30) - Aenderungen siehe CHANGELOG.md
+ * Version: 1.5.2 (2026-12-01) - Aenderungen siehe CHANGELOG.md
  * Kompakte Lovelace-Karten fuer Stundenplaene, Hausaufgaben und Klausuren von
  * Kindern in Home Assistant.
  * https://github.com/jot-koehler/webuntis-family-cards
@@ -2306,19 +2306,27 @@ window.customCards.push({
   type: 'family-timetable-card',
   name: 'Family Timetable Card',
   description: 'Stundenplan (heute/folgende Tage) auf gemeinsamer Zeitachse, fuer ein Kind. Klick-Detail-Popup, optionaler Mensa-Hinweis. Jede HA-Kalender-Entity; WebUntis zusaetzlich mit Entfall-/Vertretungsfarben.',
+  preview: true,
+  documentationURL: 'https://github.com/jot-koehler/webuntis-family-cards#readme',
 });
 window.customCards.push({
   type: 'family-overview-card',
   name: 'Family Overview Card',
   description: 'Kompakte "Wer muss wann los"-Uebersicht fuer mehrere Kinder. Beliebige HA-Kalender-Entities.',
+  preview: true,
+  documentationURL: 'https://github.com/jot-koehler/webuntis-family-cards#readme',
 });
 window.customCards.push({
   type: 'family-homework-card',
   name: 'Family Homework Card',
   description: 'Hausaufgabenliste, farbcodiert je Kind (people) oder klassisch (entities). Beliebige HA-Kalender-Entities.',
+  preview: true,
+  documentationURL: 'https://github.com/jot-koehler/webuntis-family-cards#readme',
 });
 window.customCards.push({
   type: 'family-exam-card',
   name: 'Family Exam Card',
   description: 'Farbcodierte Klausurenliste fuer ein oder mehrere Kinder, max. N Eintraege waehlbar. Beliebige HA-Kalender-Entities (z. B. iServ per CalDAV).',
+  preview: true,
+  documentationURL: 'https://github.com/jot-koehler/webuntis-family-cards#readme',
 });

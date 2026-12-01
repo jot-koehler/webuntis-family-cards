@@ -69,31 +69,39 @@ eq('individuelle Auswahl Mo/Mi/Fr', custom._allDates().map(d => d.getDay()), [1,
 eq('Clamp: nav_weeks_ahead 99 -> 8', mk({entities:['calendar.x'],range:'week',nav_weeks_ahead:99})._config.nav_weeks_ahead, 8);
 eq('Clamp: nav_reset_minutes Müll -> 10', mk({entities:['calendar.x'],range:'week',nav_reset_minutes:'abc'})._config.nav_reset_minutes, 10);
 
-console.log('\n--- 3. Klassifizierung (echte Daten, Lino Mi 23.09.) ---');
+console.log('\n--- 3. Klassifizierung (echte Daten, Lino, Mittwoch der laufenden Woche) ---');
+// Die Fixtures stammen von Mi 23.09.2026, werden aber auf den Mittwoch der
+// aktuell sichtbaren Woche datiert. Mit festem Datum liefen sie aus dem
+// Datenfenster der Karte heraus und der Test schlug ab Oktober fehl - ein
+// Fehler des Tests, nicht der Karte. Faellt heute nicht in Mo-Fr (Wochenend-
+// Sprung), zeigt die Karte die kommende Woche; MI richtet sich danach.
+const _t = new Date(); _t.setHours(0,0,0,0);
+const _dow = _t.getDay() === 0 ? 7 : _t.getDay();
+const _monday = new Date(_t); _monday.setDate(_monday.getDate() - (_dow - 1));
+if (_dow > 5) _monday.setDate(_monday.getDate() + 7);
+const _wed = new Date(_monday); _wed.setDate(_wed.getDate() + 2);
+const MI = _wed.getFullYear() + '-' + String(_wed.getMonth()+1).padStart(2,'0') + '-' + String(_wed.getDate()).padStart(2,'0');
 const EV = [
- {start:{dateTime:"2026-09-23T07:40:00+02:00"},end:{dateTime:"2026-09-23T08:25:00+02:00"},summary:"Room change: Mathematik",location:null,
+ {start:{dateTime:MI + "T07:40:00"},end:{dateTime:MI + "T08:25:00"},summary:"Room change: Mathematik",location:null,
   description:'{"code":"None","subjects":[{"name":"M","long_name":"Mathematik"}],"lstext":"","substText":"Schulanfangsfeier","klassen":[{"name":"1b"}],"original_rooms":[{"name":"A005","long_name":"Klassenraum 1b"}],"teachers":[],"name":"Mathematik"}'},
- {start:{dateTime:"2026-09-23T08:25:00+02:00"},end:{dateTime:"2026-09-23T09:10:00+02:00"},summary:"Irregular: Schulanfangsfeier",location:null,
+ {start:{dateTime:MI + "T08:25:00"},end:{dateTime:MI + "T09:10:00"},summary:"Irregular: Schulanfangsfeier",location:null,
   description:'{"code":"irregular","subjects":[],"lstext":"Schulanfangsfeier","substText":"Schulanfangsfeier","rooms":[],"klassen":[{"name":"1a"},{"name":"1b"},{"name":"3a"},{"name":"3b"}],"original_rooms":[],"name":"Schulanfangsfeier"}'},
- {start:{dateTime:"2026-09-23T08:25:00+02:00"},end:{dateTime:"2026-09-23T09:10:00+02:00"},summary:"Irregular: Schulanfangsfeier",location:null,
+ {start:{dateTime:MI + "T08:25:00"},end:{dateTime:MI + "T09:10:00"},summary:"Irregular: Schulanfangsfeier",location:null,
   description:'{"code":"irregular","subjects":[],"lstext":"Schulanfangsfeier","substText":"Schulanfangsfeier","rooms":[],"klassen":[{"name":"1b"}],"original_rooms":[],"name":"Schulanfangsfeier"}'},
- {start:{dateTime:"2026-09-23T08:25:00+02:00"},end:{dateTime:"2026-09-23T09:10:00+02:00"},summary:"Cancelled: Kunst und Werken",location:"Klassenraum 1b",
+ {start:{dateTime:MI + "T08:25:00"},end:{dateTime:MI + "T09:10:00"},summary:"Cancelled: Kunst und Werken",location:"Klassenraum 1b",
   description:'{"code":"cancelled","subjects":[{"name":"KuW"}],"rooms":[{"name":"A005","long_name":"Klassenraum 1b"}],"klassen":[{"name":"1b"}],"original_rooms":[],"name":"Kunst und Werken"}'},
- {start:{dateTime:"2026-09-23T09:30:00+02:00"},end:{dateTime:"2026-09-23T10:15:00+02:00"},summary:"Deutsch Leseförderung",location:"Klassenraum 1b",
+ {start:{dateTime:MI + "T09:30:00"},end:{dateTime:MI + "T10:15:00"},summary:"Deutsch Leseförderung",location:"Klassenraum 1b",
   description:'{"code":"None","subjects":[{"name":"DLe"}],"rooms":[{"name":"A005"}],"klassen":[{"name":"1b"}],"original_rooms":[],"name":"Deutsch Leseförderung"}'},
  // ohne JSON: reiner Präfix-Pfad (Google/CalDAV/ICS)
- {start:{dateTime:"2026-09-23T11:15:00+02:00"},end:{dateTime:"2026-09-23T12:00:00+02:00"},summary:"Room change: Musik",location:"B012",description:null},
- {start:{dateTime:"2026-09-23T13:00:00+02:00"},end:{dateTime:"2026-09-23T13:45:00+02:00"},summary:"Irregular: Förderstunde",location:"A001",description:null},
+ {start:{dateTime:MI + "T11:15:00"},end:{dateTime:MI + "T12:00:00"},summary:"Room change: Musik",location:"B012",description:null},
+ {start:{dateTime:MI + "T13:00:00"},end:{dateTime:MI + "T13:45:00"},summary:"Irregular: Förderstunde",location:"A001",description:null},
 ];
 
 (async () => {
-  // Die echten Daten tragen ein festes Datum (23.09.2026), das Fenster der
-  // Wochenansicht beginnt aber in der laufenden Woche. Danach war die Woche leer
-  // und der Block brach ab. Daher auf heute verschoben, nur der Tag sichtbar.
-  const evToday = EV.map((e) => JSON.parse(JSON.stringify(e).split('2026-09-23').join(iso(new Date()))));
-  const dowToday = new Date().getDay() === 0 ? 7 : new Date().getDay();
-  const c = mk({ entities: ['calendar.lino'], range: 'week', week_days: [dowToday], nav_weeks_ahead: 0 });
-  c._hass = { callApi: async () => evToday, states: {} };
+  // EV liegt bereits auf dem Mittwoch der sichtbaren Woche (siehe MI oben),
+  // daher Mo-Fr sichtbar lassen; der Mittwoch ist an jedem Tag im Fenster.
+  const c = mk({ entities: ['calendar.lino'], range: 'week', week_days: 'mo_fr', nav_weeks_ahead: 0 });
+  c._hass = { callApi: async () => EV, states: {} };
   await c._fetchAndRender();
   const items = c._buckets.flatMap(b => b.items);
   const kat = (it) => it.cancelled ? 'ausfall' : it.special ? 'sonder' : it.changed ? 'vertretung' : it.moved ? 'raumwechsel' : 'normal';
